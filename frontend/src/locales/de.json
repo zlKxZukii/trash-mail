@@ -1,8 +1,17 @@
 {
-    "nav":{
-
+    "nav": {
+        "home": "Start",
+        "mails": "Mails",
+        "settings": "Einstellungen",
+        "login": "Erstellen",
+        "changeBtn": "w-[100px] bg-[linear-gradient(to_bottom,#000000_0%,#000000_33.33%,#DD0000_33.33%,#DD0000_66.66%,#FFCE00_66.66%,#FFCE00_100%)]"
     },
-    "hero":{
-
+    "hero": {
+        "h1": "Wegwerf E-Mail",
+        "h2": "Nutzen. Löschen. Vergessen."
+    },
+    "footer": {
+        "privacy": "Datenschutz",
+        "imprint": "Impressum"
     }
 }

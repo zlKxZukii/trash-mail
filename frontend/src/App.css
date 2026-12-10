@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+@theme{
+    --color-scaletta: #2BD6F1;
+}

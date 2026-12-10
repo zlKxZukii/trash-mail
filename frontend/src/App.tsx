@@ -1,6 +1,8 @@
+import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import './App.css'
-import Button from './components/Button.tsx';
+import MainLayout from './layout/MainLayout.tsx';
+import Home from './pages/Home.tsx';
 
 interface Thing {
   address: string;
@@ -24,6 +26,7 @@ function App() {
           })
         })
         const data = await res.json()
+
         setThing(data)
       } catch (error) {
         console.log(error)
@@ -32,13 +35,13 @@ function App() {
     getData()
   }, [])
 
-  return (
-    <div className="h-screen bg-black text-white">
-      <Button />
-      <div className="text-white bg-black h-1/2">{thing?.address}</div>
-      <div className="text-white bg-black h-1/2">{thing?.expiresInMinutes}</div>
-    </div>
-  )
+  const router = createBrowserRouter(
+    createRoutesFromElements(
+      <Route path='/' element={<MainLayout />} >
+        <Route index element={<Home />} />
+      </Route>))
+
+  return <RouterProvider router={router} />
 }
 
 export default App
