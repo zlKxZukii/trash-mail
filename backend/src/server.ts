@@ -3,7 +3,7 @@ dotenv.config({ quiet: true })
 
 import express from 'express'
 import cors from 'cors'
-import apiRouter from './router.ts'
+import apiRouter from './router.js'
 
 const app = express()
 const PORT = process.env.PORT;

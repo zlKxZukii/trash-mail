@@ -8,15 +8,16 @@ type ButtonProps = {
   children?: ReactNode;
   onClick: () => void;
   classProps?: string;
+  type?: "button" | "submit" | "reset";
 }
 
-const Button = ({ children, onClick, classProps }: ButtonProps) => {
+const Button = ({ children, onClick, classProps, type = "button" }: ButtonProps) => {
 
-  const btnClasses = `${classProps || ""} m-1 border-2 rounded-lg border-scaletta px-4 py-2 cursor-pointer hover:my-0 hover:px-5 hover:py-3 transition-all`
+  const btnClasses = `my-1 border-2 rounded-lg border-scaletta px-4 py-2 cursor-pointer hover:my-0 hover:px-5 hover:py-3 transition-all ${classProps || ""}`
 
   return (
     <button className={btnClasses}
-      type='button' onClick={onClick}>
+      type={type} onClick={onClick}>
       {children}
     </button>
   )

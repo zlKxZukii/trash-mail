@@ -6,10 +6,6 @@ type OutletContextType = {
     dictionary: ReturnType<typeof getDictionary>;
 }
 
-type dictionaryTypes = {
-    hero: string;
-}
-
 const Home = () => {
     const { dictionary } = useOutletContext<OutletContextType>()
     const { hero } = dictionary;

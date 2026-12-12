@@ -3,6 +3,7 @@ import logo from '../assets/logo/logo.png'
 import Button from "../components/Button.tsx";
 import type { AnchorType } from "../components/Anchor.tsx";
 import Anchor from "../components/Anchor.tsx";
+// import LoginWindow from "./LoginWindow.tsx";
 
 type HeaderLabels = {
   home?: string;
@@ -21,12 +22,13 @@ const Header = ({ nav, handleSelectLang }: HeaderProps) => {
 
   const navLinks: AnchorType[] = [
     { to: "/", label: nav?.home || "" },
-    { to: "/mails", label: nav?.mails ?? "" },
+    { to: "/inbox", label: nav?.mails ?? "" },
     { to: "/settings", label: nav?.settings }
   ];
 
-  function createMail() {
-    console.log("eingeloggt")
+
+  function openLoginWindow(){
+    
   }
 
   return (
@@ -44,7 +46,7 @@ const Header = ({ nav, handleSelectLang }: HeaderProps) => {
 
       <Button classProps={nav?.changeBtn} onClick={handleSelectLang} />
 
-      <Button classProps="w-[120px]" children={nav?.login} onClick={createMail} />
+      <Button classProps="w-[120px]" children={nav?.login} onClick={openLoginWindow} />
 
     </header>
   )

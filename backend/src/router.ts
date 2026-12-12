@@ -1,4 +1,7 @@
-import { Router, Request, Response } from "express";
+import { Router } from "express";
+import type { Request, Response } from "express";
+
+import { mailStore } from "./services/store.service.js";
 
 interface CreateMailRequest {
     prefix?: string;
@@ -7,19 +10,20 @@ interface CreateMailRequest {
 
 const router = Router()
 
+router.get("/inbox/:address/emails", (req: Request<{ inbox: string }>, res: Response) => {
+    const { inbox } = req.params;
+    // if (!user) {
+    //     res.json({
+    //         user: null,
+    //         message: "Kein User da."
+    //     });
+    // };
+});
+
+
 router.post("/test", (req: Request<{}, {}, CreateMailRequest>, res: Response) => {
-    
-    const { prefix, ttlMinutes = 60 } = req.body;
-
-    if (!prefix || typeof prefix !== "string") {
-        res.status(400).json({ error: "Gültiger prefix wird benötigt" });
-        return;
-    }
-
-    res.status(201).json({
-        address: `${prefix}@trash-mail.local`,
-        expiresInMinutes: ttlMinutes,
-    });
+    console.log(req.body)
+    res.json({ message: "OK" })
 });
 
 export default router;
