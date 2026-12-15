@@ -5,7 +5,14 @@
         "settings": "Einstellungen",
         "login": "Erstellen",
         "changeBtn": "w-[100px] bg-[linear-gradient(to_bottom,#000000_0%,#000000_33.33%,#DD0000_33.33%,#DD0000_66.66%,#FFCE00_66.66%,#FFCE00_100%)]"
-    },
+    ,"loginLang":{
+        "title":"Erstelle deine Mail",
+        "description":"Gib einen Namen und eine Dauer ein.",
+        "name": "Namen eingeben",
+        "number": "Dauer eingeben (max 60 min)",
+        "random": "Zufällig generieren",
+        "create": "Erstellen"
+    }},
     "hero": {
         "h1": "Wegwerf E-Mail",
         "h2": "Nutzen. Löschen. Vergessen."

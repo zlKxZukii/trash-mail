@@ -5,6 +5,8 @@ import express from 'express'
 import cors from 'cors'
 import apiRouter from './router.js'
 
+import client from './redis.js'
+
 const app = express()
 const PORT = process.env.PORT;
 
@@ -19,3 +21,5 @@ app.use('/api', apiRouter)
 app.listen(PORT, () => {
     console.log(`Server läuft auf http://localhost:${PORT}`)
 })
+
+// async function 

@@ -1,63 +1,69 @@
 import { useState } from "react";
-import names from "../config/trashNames.json";
 import Button from "../components/Button";
 import InputField from "../components/InputForm";
-import { cleanedText } from "../help/cleanText.js";
+import { fetchCreate, createName } from "../mail_handler/createMailHandler.js";
 
-const LoginWindow = () => {
+export type LoginLabels = {
+  title?: string;
+  description?: string;
+  name?: string;
+  number?: string;
+  random?: string;
+  create?: string;
+};
+
+type LoginWindowProps = {
+  isOpen: boolean;
+  setOpen: () => void;
+  setUsername: (value: string | undefined) => void;
+  setTime: (rawTime: number) => void;
+  setLogin: (login: boolean) => void;
+  dictionary?: LoginLabels;
+};
+
+const LoginWindow = ({
+  isOpen,
+  setOpen,
+  setUsername,
+  setTime,
+  setLogin,
+  dictionary,
+}: LoginWindowProps) => {
   const [emailName, setEmailName] = useState<string>("");
-  const [emailTte, setEmailTte] = useState<number>(30);
+  const [emailTte, setEmailTte] = useState<number>(10);
 
-  async function createName() {
-    const mailName = names[Math.floor(Math.random() * 500)];
-    setEmailName(mailName);
-    return mailName;
-  }
+  const loginClassProps =
+    "fixed flex-col justify-center items-center w-full h-screen ";
 
   async function createMail() {
-    let nameToUse: string;
-    if (emailName.trim() === "") {
-      nameToUse = await createName();
-      return await fetchData(nameToUse);
-    }
-    nameToUse = emailName;
-    await fetchData(nameToUse);
-  }
+    const nameToUse = emailName.trim() === "" ? createName() : emailName.trim();
 
-  async function fetchData(nameToUse: string) {
-    console.log(emailTte);
-    const nameToFetch = cleanedText(nameToUse);
+    if (!nameToUse) return;
 
-    const res = await fetch("/api/test", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        address: nameToFetch,
-        tte: emailTte,
-      }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      console.log(data);
-    }
-    if (!res.ok) {
-      console.log("error");
-    }
+    setUsername(nameToUse);
+    setTime(emailTte * 60);
+    return await fetchCreate(nameToUse, emailTte);
   }
 
   return (
-    <div className="flex flex-col justify-center items-center w-full h-screen ">
-      <div className="flex flex-col w-75 h-100 border-2 rounded-lg border-scaletta px-4 py-2 ">
+    <section
+      aria-label="login-window"
+      onClick={setOpen}
+      className={isOpen ? loginClassProps + "flex" : loginClassProps + "hidden"}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className=" flex flex-col w-75 h-100 border-2 rounded-lg border-scaletta px-4 py-2 "
+      >
         <h3 className="flex items-center h-[15%] text-3xl">
-          Erstelle deine Mail
+          {dictionary?.title}
         </h3>
         <form
           className="flex flex-col h-[80%] justify-between py-2"
           onSubmit={(e) => {
             e.preventDefault();
             createMail();
+            setLogin(true);
           }}
         >
           <div className="w-full">
@@ -65,14 +71,14 @@ const LoginWindow = () => {
               className=" block text-center w-full p-2"
               htmlFor="emailName"
             >
-              Gib einen Namen und eine Dauer ein.
+              {dictionary?.description}
             </label>
             <InputField
               classProps="w-full"
               label="emailName"
               type="text"
               value={emailName}
-              placeholder="Namen eingeben"
+              placeholder={dictionary?.name ?? "Name"}
               onChange={(e) => {
                 setEmailName(e.target.value);
               }}
@@ -84,7 +90,7 @@ const LoginWindow = () => {
               label="emailTte"
               type="number"
               value={emailTte}
-              placeholder="Dauer eingeben (max 60 min)"
+              placeholder={dictionary?.number ?? "(max 60 min)"}
               onChange={(e) => {
                 const parsed = Number(e.target.value);
                 setEmailTte(Number.isNaN(parsed) ? 0 : parsed);
@@ -94,20 +100,20 @@ const LoginWindow = () => {
           <div className="w-full">
             <Button
               classProps="w-full "
-              children="Zufällig generieren"
+              children={dictionary?.random}
               type="button"
-              onClick={createName}
+              onClick={() => setEmailName(createName)}
             ></Button>
             <Button
               classProps="w-full"
-              children="Erstellen"
+              children={dictionary?.create}
               type="submit"
-              onClick={() => {}}
+              onClick={setOpen}
             />
           </div>
         </form>
       </div>
-    </div>
+    </section>
   );
 };
 

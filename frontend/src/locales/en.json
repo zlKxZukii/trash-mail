@@ -1,17 +1,25 @@
 {
-    "nav": {
-        "home": "Home",
-        "mails": "Mails",
-        "settings": "Settings",
-        "login": "Create",
-        "changeBtn": "w-[100px] bg-[linear-gradient(to_right,#3C3B6E_0%,#3C3B6E_40%,transparent_40%),repeating-linear-gradient(to_bottom,#B22234_0%,#B22234_calc(100%/13),#FFFFFF_calc(100%/13),#FFFFFF_calc(200%/13))] bg-[length:100%_calc(100%*7/13),100%_100%] bg-no-repeat"
-    },
-    "hero": {
-        "h1": "Trash Mail",
-        "h2": "Use it. Dump it. Forget it."
-    },
-    "footer": {
-        "privacy": "Privacy Policy",
-        "imprint": "Legal Notice"
+  "nav": {
+    "home": "Home",
+    "mails": "Mails",
+    "settings": "Settings",
+    "login": "Create",
+    "changeBtn": "w-[100px] bg-[linear-gradient(to_right,#3C3B6E_0%,#3C3B6E_40%,transparent_40%),repeating-linear-gradient(to_bottom,#B22234_0%,#B22234_calc(100%/13),#FFFFFF_calc(100%/13),#FFFFFF_calc(200%/13))] bg-[length:100%_calc(100%*7/13),100%_100%] bg-no-repeat",
+    "loginLang": {
+      "title": "Create your Mail",
+      "description": "Enter a Name and a Duration.",
+      "name": "Name",
+      "number": "Duration (max 60 min)",
+      "random": "Create randomly",
+      "create": "Create"
     }
+  },
+  "hero": {
+    "h1": "Trash Mail",
+    "h2": "Use it. Dump it. Forget it."
+  },
+  "footer": {
+    "privacy": "Privacy Policy",
+    "imprint": "Legal Notice"
+  }
 }
