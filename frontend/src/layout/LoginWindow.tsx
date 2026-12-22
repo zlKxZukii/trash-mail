@@ -99,12 +99,14 @@ const LoginWindow = ({
           </div>
           <div className="w-full">
             <Button
+              label="name-randomizer"
               classProps="w-full "
               children={dictionary?.random}
               type="button"
               onClick={() => setEmailName(createName)}
             ></Button>
             <Button
+              label="submit"
               classProps="w-full"
               children={dictionary?.create}
               type="submit"

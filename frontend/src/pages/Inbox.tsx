@@ -1,11 +1,11 @@
 
 
-import LoginWindow from '../layout/LoginWindow'
+// import LoginWindow from '../layout/LoginWindow'
 
 const Inbox = () => {
     return (
         <div>
-            <LoginWindow />
+            {/* <LoginWindow /> */}
         </div>)
 }
 

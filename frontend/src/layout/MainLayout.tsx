@@ -4,7 +4,6 @@ import Footer from "./Footer.tsx";
 import { detectLang, getDictionary } from "../i18n.ts";
 import { useState } from "react";
 import type { Lang } from "../i18n.ts";
-import LoginWindow from "./LoginWindow.tsx";
 
 const MainLayout = () => {
   // language
@@ -19,7 +18,6 @@ const MainLayout = () => {
     document.documentElement.lang = nextLang;
   }
 
-
   return (
     <>
       <Header
@@ -28,7 +26,9 @@ const MainLayout = () => {
           handleSelectLangFunc(lang === "de" ? "en" : "de")
         }
       />
-      <Outlet context={OutletContext} />
+      <main>
+        <Outlet context={OutletContext} />
+      </main>
       <Footer footer={dictionary.footer} />
     </>
   );

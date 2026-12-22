@@ -5,7 +5,7 @@ import type { AnchorType } from "../components/Anchor.tsx";
 import Anchor from "../components/Anchor.tsx";
 import { useState, useEffect } from "react";
 import LoginWindow from "./LoginWindow.tsx";
-import type {LoginLabels} from "./LoginWindow.tsx"
+import type { LoginLabels } from "./LoginWindow.tsx";
 
 type HeaderLabels = {
   home?: string;
@@ -31,14 +31,20 @@ const Header = ({ handleSelectLang, nav }: HeaderProps) => {
   const [login, isLogin] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [username, isUsername] = useState<string | undefined>(nav?.login);
-  const [time, setTime] = useState("00 : 00");
+  const [minute, setMinute] = useState("00");
+  const [second, setSecond] = useState("00");
+
+  const minuteColor = "text-scaletta"
+  const secondColor = "text-white"
 
   function timeCalc(rawTime: number) {
+
     let s = rawTime % 60;
     let m = Math.floor(rawTime / 60);
+    
     const timeExpire = setInterval(() => {
-      setTime(`${m < 10 ? `0${m}` : m} : ${s < 10 ? `0${s}` : s}`);
-
+      setMinute(`${m < 10 ? `0${m}` : m}`);
+      setSecond(`${s < 10 ? `0${s}` : s}`)
       if (s === 0) {
         if (m === 0 && s === 0) {
           clearInterval(timeExpire);
@@ -69,11 +75,8 @@ const Header = ({ handleSelectLang, nav }: HeaderProps) => {
           const { time } = await res.json();
           isUsername(localName);
           timeCalc(time);
-          isLogin(true)
-        } else {
-          localStorage.removeItem("address");
-          localStorage.removeItem("time");
-        }
+          isLogin(true);
+        } else localStorage.removeItem("address");
       } catch (error) {
         console.log("fetch Fehler");
       }
@@ -102,15 +105,16 @@ const Header = ({ handleSelectLang, nav }: HeaderProps) => {
             />
           ))}
         </nav>
-        <Button classProps={nav?.changeBtn} onClick={handleSelectLang} />
+        <Button label="change-language" classProps={nav?.changeBtn} onClick={handleSelectLang} />
 
         {login ? (
-          <p className="flex flex-col w-32.5">
-            <span className="text-center text-xl">{time}</span>
+          <p className="flex flex-col w-32.5 justify-around">
+            <span className="text-center text-xl"><span className={minuteColor}>{minute}</span> : <span className={secondColor}>{second}</span></span>
             <span className="truncate text-center">{username}</span>
           </p>
         ) : (
           <Button
+          label="create-mail"
             classProps="w-[130px] truncate"
             children={nav?.login}
             onClick={() => {

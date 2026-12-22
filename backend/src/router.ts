@@ -1,8 +1,6 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-
-import { mailStore } from "./services/store.service.js";
-import client from "./redis.js";
+import client from "./clients/redis.js";
 import { timeLog } from "node:console";
 
 interface CreateMailRequest {

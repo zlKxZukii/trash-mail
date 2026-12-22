@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router-dom";
-import type { Lang, getDictionary } from "../i18n";
+import type { Lang, getDictionary } from "../i18n.js";
 
 type OutletContextType = {
     lang: Lang;

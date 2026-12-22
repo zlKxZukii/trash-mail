@@ -10,7 +10,7 @@ const PORT: number = Number(process.env.REDIS_PORT) ?? 6379;
 const client: RedisClientType = createClient({ url: URL + ":" + PORT });
 
 client.on("error", (err) => console.error("Redis Error", err));
-client.on("ready", () => console.log("Redis: Bereit und verbunden!"));
+client.on("ready", () => console.log("Redis Client verbunden auf Port:", process.env.REDIS_PORT));
 
 try {
   await client.connect();
