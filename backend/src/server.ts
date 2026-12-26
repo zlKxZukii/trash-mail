@@ -20,5 +20,5 @@ app.use(express.json());
 app.use("/api", apiRouter);
 
 app.listen(PORT, () => {
-  console.log(`Server läuft auf http://localhost:${PORT}`);
+  console.log(`Express Server läuft auf http://localhost:${PORT}`);
 });
