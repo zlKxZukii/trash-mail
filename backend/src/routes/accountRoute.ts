@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-import client from "./clients/redis.js";
-import { timeLog } from "node:console";
+import client from "../clients/redis.js";
+import Cleaner from "../clients/cleaner.js";
 
 interface CreateMailRequest {
   address?: string;
@@ -10,25 +10,10 @@ interface CreateMailRequest {
 
 const router = Router();
 
-router.get(
-  "/inbox/:address/emails",
-  (req: Request<{ inbox: string }>, res: Response) => {
-    const { inbox } = req.params;
-    // if (!user) {
-    //     res.json({
-    //         user: null,
-    //         message: "Kein User da."
-    //     });
-    // };
-  },
-);
-
 router.post(
   "/createtrash",
   async (req: Request<{}, {}, CreateMailRequest>, res: Response) => {
-    const prefix = "trashmail:";
     const { ttlMinutes, address } = req.body;
-
     if (typeof ttlMinutes !== "number" || Number.isNaN(ttlMinutes)) {
       return res
         .status(400)
@@ -47,8 +32,8 @@ router.post(
         .status(400)
         .json({ error: "Keinen gültigen Namen angegeben.", state: "name" });
     }
-
-    const result = await client.set(`${prefix}${address}`, "mail", {
+    const prefix = `user:${address}:mail`;
+    const result = await client.set(prefix, `${address}`, {
       NX: true,
       EX: ttlMinutes * 60,
     });
@@ -58,29 +43,28 @@ router.post(
         .status(400)
         .json({ error: "Name bereits vergeben!", state: "name" });
     }
-
     res.json({ address, ttlMinutes });
   },
 );
 
 type AddressParams = {
   address: string;
-}
+};
 
 router.post(
   "/:address",
   async (req: Request<AddressParams, {}, CreateMailRequest>, res: Response) => {
     const address = req.params.address.trim().toLowerCase();
 
-    const user = await client.get(`trashmail:${address}`);
-    const time = await client.ttl(`trashmail:${address}`)
+    const user = await client.get(`user:${address}:mail`);
+    const time = await client.ttl(`user:${address}:mail`);
     if (!user || user === null) {
+      Cleaner.clean(address);
       return res
         .status(400)
         .json({ error: "Session abgelaufen", state: "name" });
     }
     res.json({ time });
-
   },
 );
 

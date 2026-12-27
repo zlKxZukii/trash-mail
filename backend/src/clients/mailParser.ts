@@ -10,29 +10,28 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import os from "node:os";
 
-  const blackEndings = [
-    ".exe",
-    ".bat",
-    ".cmd",
-    ".msi",
-    ".js",
-    ".vbs",
-    ".scr",
-    ".html",
-  ];
+const blackEndings = [
+  ".exe",
+  ".bat",
+  ".cmd",
+  ".msi",
+  ".js",
+  ".vbs",
+  ".scr",
+  ".html",
+];
 
-function dataStream(mailTarget: string, data: AttachmentStream, baseName:string) {
+function dataStream(
+  mailTarget: string,
+  data: AttachmentStream,
+  baseName: string,
+) {
   for (const ending of blackEndings) {
     if (data.filename?.includes(ending)) {
-      console.log(`${baseName} has uploaded suspicious data.`)
-      return path.join(os.devNull)
+      console.log(`${baseName} has uploaded suspicious data.`);
+      return path.join(os.devNull);
     }
   }
-  console.log("START");
-  console.log(data.filename);
-  console.log(data.contentType);
-  console.log(data.partId);
-  console.log("END");
 
   return path.join(mailTarget, `${data.partId}-${data.filename}`);
 }
@@ -60,6 +59,7 @@ export function parseMail(
   stream: NodeJS.ReadableStream,
   callback: (err: Error | null, message?: string) => void,
 ) {
+  let mailFolder: string;
   const mail: StoredMail = {
     id: "",
     inbox: { name: "", address: "" },
@@ -87,7 +87,7 @@ export function parseMail(
     mail.inbox = getAddressValues(headers.get("to"), true);
     mail.from = getAddressValues(headers.get("from"), false);
 
-    const id = headers.get("message-id");
+    const id = headers.get("x-pm-message-id");
     mail.id = typeof id === "string" ? id : "";
 
     const subject = headers.get("subject");
@@ -100,17 +100,17 @@ export function parseMail(
   });
 
   parser.on("data", (data) => {
-    if (data.type === "attachment") {
-      // direction into the right path
-      const __dirname = path.dirname(fileURLToPath(import.meta.url));
-      const baseDir = path.resolve(__dirname, "..", "..", "uploads");
-      const baseName = path.basename(mail.inbox.name);
-      const target = path.resolve(baseDir, baseName);
-      const mailTarget = path.join(target, `/${mail.id}`);
-      // console.log("ATTACHMENTS:", data);
-      fs.mkdirSync(target, { recursive: true });
-      fs.mkdirSync(mailTarget, { recursive: true });
+    // direction into the right path
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const baseDir = path.resolve(__dirname, "..", "..", "uploads");
+    const baseName = path.basename(mail.inbox.name);
+    const target = path.resolve(baseDir, baseName);
+    const mailTarget = path.join(target, `/${mail.id}`);
+    mailFolder = mailTarget;
 
+    fs.mkdirSync(target, { recursive: true });
+    fs.mkdirSync(mailTarget, { recursive: true });
+    if (data.type === "attachment") {
       const streamTarget = dataStream(mailTarget, data, baseName);
       const output = fs.createWriteStream(streamTarget);
       data.content.pipe(output);
@@ -130,6 +130,7 @@ export function parseMail(
   });
 
   parser.on("end", () => {
+    saveMail(mailFolder, mail);
     done(null, "Message queued");
   });
 
@@ -142,4 +143,13 @@ export function parseMail(
   });
 
   stream.pipe(parser);
+}
+
+function saveMail(mailFolder:string, mail:StoredMail) {
+  const jsonPath = path.join(mailFolder, "mail.json");
+  fs.writeFile(jsonPath, JSON.stringify(mail, null, 2), "utf-8", (err) => {
+    if (err) {
+      console.log(err);
+    }
+  });
 }
