@@ -64,13 +64,12 @@ router.post(
     const address = req.params.address.trim().toLowerCase();
     const user = await client.hGetAll(`user:${address}:mail`);
     const time = await client.ttl(`user:${address}:mail`);
-    if (!user || user === null || Object.keys(user).length < 1) {
+    if (!user || user === null || Object.keys(user).length < 1 || !authCookie) {
       Cleaner.clean(address, res, cookie);
       return res
         .status(400)
         .json({ error: "Session abgelaufen", state: "name" });
     }
-
     res.json({ time });
   },
 );
