@@ -1,59 +1,10 @@
-import {
-  MailParser,
-  type AddressObject,
-  type AttachmentStream,
-} from "mailparser";
+import { MailParser } from "mailparser";
 import type { StoredMail } from "../types/mail.js";
 import fs from "node:fs";
-import { createWriteStream } from "node:fs";
-import { fileURLToPath } from "node:url";
 import path from "node:path";
-import os from "node:os";
-
-const blackEndings = [
-  ".exe",
-  ".bat",
-  ".cmd",
-  ".msi",
-  ".js",
-  ".vbs",
-  ".scr",
-  ".html",
-];
-
-function dataStream(
-  mailTarget: string,
-  data: AttachmentStream,
-  baseName: string,
-) {
-  for (const ending of blackEndings) {
-    if (data.filename?.includes(ending)) {
-      console.log(`${baseName} has uploaded suspicious data.`);
-      return path.join(os.devNull);
-    }
-  }
-
-  return path.join(mailTarget, `${data.partId}-${data.filename}`);
-}
-
-function getAddressValues(inbox: unknown, param: boolean) {
-  const obj =
-    inbox && typeof inbox === "object" && "value" in inbox
-      ? (inbox as AddressObject)
-      : undefined;
-
-  const mailObj = {
-    address: obj?.value?.[0]?.address ?? "",
-    name: obj?.value?.[0]?.name ?? "",
-  };
-
-  if (param) {
-    const trimmed = mailObj.address.trim();
-    const index = trimmed.indexOf("@");
-    mailObj.name = trimmed.slice(0, index);
-  }
-  return mailObj;
-}
+import { createWriteStream } from "node:fs";
+import { checkFiles, getAddressValues } from "../helper/checker.js";
+import Account from "../helper/account.js";
 
 export function parseMail(
   stream: NodeJS.ReadableStream,
@@ -101,17 +52,13 @@ export function parseMail(
 
   parser.on("data", (data) => {
     // direction into the right path
-    const __dirname = path.dirname(fileURLToPath(import.meta.url));
-    const baseDir = path.resolve(__dirname, "..", "..", "uploads");
-    const baseName = path.basename(mail.inbox.name);
-    const target = path.resolve(baseDir, baseName);
+    const {target, baseName} = Account.createDirection(mail.inbox.name);
     const mailTarget = path.join(target, `/${mail.id}`);
     mailFolder = mailTarget;
 
-    fs.mkdirSync(target, { recursive: true });
     fs.mkdirSync(mailTarget, { recursive: true });
     if (data.type === "attachment") {
-      const streamTarget = dataStream(mailTarget, data, baseName);
+      const streamTarget = checkFiles(mailTarget, data, baseName);
       const output = fs.createWriteStream(streamTarget);
       data.content.pipe(output);
 
@@ -135,21 +82,25 @@ export function parseMail(
   });
 
   parser.on("error", (err) => {
+    console.log(err);
     done(err instanceof Error ? err : new Error(String(err)));
   });
 
   stream.on("error", (err) => {
+    console.log(err);
     done(err instanceof Error ? err : new Error(String(err)));
   });
 
   stream.pipe(parser);
 }
 
-function saveMail(mailFolder:string, mail:StoredMail) {
+async function saveMail(mailFolder: string, mail: StoredMail) {
   const jsonPath = path.join(mailFolder, "mail.json");
   fs.writeFile(jsonPath, JSON.stringify(mail, null, 2), "utf-8", (err) => {
-    if (err) {
-      console.log(err);
+    if (err) console.log(err);
+    else {
+      console.log("wird ins frontend gefetcht");
+      // await sendToFrontend();
     }
   });
 }

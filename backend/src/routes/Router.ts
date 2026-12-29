@@ -2,26 +2,13 @@ import { Router } from "express";
 import type { Request, Response } from "express";
 import client from "../clients/redis.js";
 import { timeLog } from "node:console";
-
 import accountRouter from "./accountRoute.js"
+import inboxRouter from "./inboxRoute.js"
 
 
 const router = Router();
 
 router.use(accountRouter)
-
-
-router.get(
-  "/inbox/:address/emails",
-  (req: Request<{ inbox: string }>, res: Response) => {
-    const { inbox } = req.params;
-    // if (!user) {
-    //     res.json({
-    //         user: null,
-    //         message: "Kein User da."
-    //     });
-    // };
-  },
-);
+router.use(inboxRouter)
 
 export default router;
